@@ -53,6 +53,26 @@ The exact thresholds are in the source snapshot, not hidden in a trained repair 
 
 For the standalone single-view utility, call `single_view/merge_aios_wilor.py` with `--aios_dir`, `--wilor_dir`, and `--output_dir`. It includes its own wrist/hand reliability handling and optional head/tail trimming; `--disable_head_tail_trim` preserves already selected intervals and `--zero_root` is an explicit optional override. This operation does not provide cross-view correction. The top-level `merge_aios_wilor.py` is the per-view stage of the multi-view pipeline; these utilities are not interchangeable configurations.
 
+## Wrist position correction for new releases
+
+Both legacy merge utilities set WiLoR wrist *rotation* and finger pose, but
+their final SMPL-X wrist *position* still comes from the AiOS arm. Their saved
+hand tracking keypoints are translated onto the AiOS wrist as well. This can
+separate hands that touch in the RGB video. The previously published
+How2Sign-MV3D and ASLCitizen-3D files were produced with the frozen methods
+above; updating this repository does not alter those files.
+
+For the MM-WLAuslan three-view release, run the optional
+[`mmw_auslan/`](mmw_auslan/) refinement after fusion and before packaging.
+It fits each frontal arm to the corresponding raw WiLoR hand in source image
+space, retains the AiOS body, shape and expression, and recomputes SMPL-X
+geometry. The source video, original final NPZ, and separately licensed body
+models are required. The compact WiLoR hand NPZ alone is insufficient because
+it omits the full-frame hand camera translation. Check that a source dataset
+has the required frame mapping and camera fields before adapting this stage
+to other releases. Keep the original NPZ and record the refinement version
+when publishing a corrected dataset.
+
 ## Scope
 
 The release wrapper is intentionally separate from cluster-specific queue supervisors. The mathematical core and bookkeeping hooks are frozen from the production run; portable argument parsing and model-path configuration are release additions. No new GPU inference is required to read the published final motion files.
