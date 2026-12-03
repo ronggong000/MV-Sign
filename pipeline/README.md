@@ -55,6 +55,12 @@ For the standalone single-view utility, call `single_view/merge_aios_wilor.py` w
 
 ## Wrist position correction for new releases
 
+BANZ-FS uses the [HaMeR wrist position refinement](banz_fs/) after its
+existing single-view or three-view fusion. It retains the previous wrist
+rotation and finger repair, then checks that the added image-space fit does
+not introduce wrist rotation flips. The corrected News, Lab and Web NPZs
+are regenerated in their original output directory only after full audits.
+
 Both legacy merge utilities set WiLoR wrist *rotation* and finger pose, but
 their final SMPL-X wrist *position* still comes from the AiOS arm. Their saved
 hand tracking keypoints are translated onto the AiOS wrist as well. This can
