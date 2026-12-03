@@ -108,10 +108,23 @@ def guard_wrist_rotations(source, position_only, candidate, attempted):
             current = global_wrist_rotations(candidate, hand)
             delta = (old.inv() * current).magnitude()
             large = retained[:, hand] & (delta > np.deg2rad(45))
+            # Bring an otherwise good pixel fit just inside the rotation cap.
+            # A hard reset to the source pose can create a one-frame flip and
+            # discard the HaMeR wrist position even when the excess is tiny.
+            for frame in np.flatnonzero(large):
+                relative = old[frame].inv() * current[frame]
+                bounded = old[frame] * Rotation.from_rotvec(
+                    relative.as_rotvec() * (np.deg2rad(44) / delta[frame]))
+                parent = Rotation.identity()
+                for joint in WRIST_CHAINS[hand][:-1]:
+                    parent = parent * Rotation.from_rotvec(candidate[frame, joint])
+                candidate[frame, wrist] = (parent.inv() * bounded).as_rotvec()
+            if large.any():
+                current = global_wrist_rotations(candidate, hand)
             new_velocity = (current[:-1].inv() * current[1:]).magnitude()
             spike = valid_edges & (new_velocity > np.deg2rad(45)) & \
                 (new_velocity > old_velocity + np.deg2rad(25))
-            reset = large.copy()
+            reset = np.zeros(n, bool)
             edges = np.flatnonzero(spike)
             reset[edges] |= retained[edges, hand]
             reset[edges + 1] |= retained[edges + 1, hand]
@@ -244,7 +257,9 @@ def refine_one(model, mano_faces, ids, faces, split, source, output,
                                 loss='soft_l1', f_scale=5, max_nfev=55)
             global_rotations = joint_state(rest, parents, pose[t])[1]
             wrist_joint = 20+hand
-            if np.isfinite(fit.x).all() and Rotation.from_rotvec(fit.x).magnitude() <= np.deg2rad(45):
+            # Allow a small overshoot and clamp the resulting global wrist
+            # rotation in guard_wrist_rotations before the IoU gate.
+            if np.isfinite(fit.x).all() and Rotation.from_rotvec(fit.x).magnitude() <= np.deg2rad(50):
                 new_global = Rotation.from_rotvec(fit.x).as_matrix() @ global_rotations[wrist_joint]
                 pose[t, wrist_joint] = Rotation.from_matrix(
                     global_rotations[parents[wrist_joint]].T @ new_global).as_rotvec()
