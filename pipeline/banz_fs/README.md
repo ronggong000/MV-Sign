@@ -9,14 +9,18 @@ AiOS or HaMeR. It writes one NPZ per video with the same filename.
 
 The arm solver moves the shoulder and elbow while preserving the fused global
 wrist orientation. A bounded hand-mesh orientation fit may then improve the
-raw HaMeR silhouette. Its result is discarded for that hand and frame when
-the global wrist changes by more than 45 degrees from the fused input, or
-when its adjacent-frame rotation exceeds 45 degrees and rises by more than
-25 degrees over the fused motion. Missing HaMeR hands and synthetic/padded
+raw HaMeR silhouette. A small orientation overshoot is clamped along the
+rotation path to 44 degrees from the fused wrist, preserving the fitted wrist
+position. A fit that creates an adjacent-frame rotation above 45 degrees and
+more than 25 degrees above the fused motion is reset. The final result is
+checked again after the silhouette gate; affected hands are rerun with their
+original global wrist orientation when that gate creates a new rotation spike. Missing HaMeR hands and synthetic/padded
 Lab frames are not used. A hand edit is accepted only if its projected
 hand-mesh overlap improves. This guard repairs the 2026-12-03 issue where
 the position refinement introduced wrist rotation flips after the original
-fusion's rotation checks had finished.
+fusion's rotation checks had finished. On 2026-12-04, the guard was updated
+to clamp small overshoots instead of resetting a single frame, fixing the
+Lab CENTIMETRE t-1 c-3 clip's frame-22 wrist discontinuity.
 
 ```bash
 python pipeline/banz_fs/refine_hamer_wrists.py \
