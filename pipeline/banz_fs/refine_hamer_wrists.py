@@ -126,7 +126,31 @@ def guard_wrist_rotations(source, position_only, candidate, attempted):
     return retained
 
 
-def refine_one(model, mano_faces, ids, faces, split, source, output):
+def new_rotation_spike_hands(source, pose, accepted):
+    """Find accepted hands whose final IoU gating introduced a wrist flip."""
+    n = len(pose)
+    valid_edges = np.ones(max(n - 1, 0), bool)
+    if {'source_frame_index', 'source_padding_mask',
+        'synthetic_bridge_mask'} <= set(source):
+        valid_edges &= np.diff(source['source_frame_index']) == 1
+        valid_edges &= ~source['source_padding_mask'][:-1] & ~source['source_padding_mask'][1:]
+        valid_edges &= ~source['synthetic_bridge_mask'][:-1] & ~source['synthetic_bridge_mask'][1:]
+    result = set()
+    for hand in (0, 1):
+        old = global_wrist_rotations(source['poses'], hand)
+        new = global_wrist_rotations(pose, hand)
+        old_velocity = (old[:-1].inv() * old[1:]).magnitude()
+        new_velocity = (new[:-1].inv() * new[1:]).magnitude()
+        changed = accepted[:-1, hand] | accepted[1:, hand]
+        spike = changed & valid_edges & (new_velocity > np.deg2rad(45)) & \
+            (new_velocity > old_velocity + np.deg2rad(25))
+        if spike.any():
+            result.add(hand)
+    return result
+
+
+def refine_one(model, mano_faces, ids, faces, split, source, output,
+               disable_orientation_hands=()):
     with np.load(source, allow_pickle=False) as src:
         data = {key: src[key].copy() for key in src.files}
     n = len(data['poses'])
@@ -202,6 +226,8 @@ def refine_one(model, mano_faces, ids, faces, split, source, output):
         anchored_verts, anchored_joints = mesh_and_joints(model, pose, beta, expr)
         sample = np.arange(0, 778, 3)
         for t, hand in np.argwhere(attempted):
+            if hand in disable_orientation_hands:
+                continue
             name_hand = 'left' if hand == 0 else 'right'
             selected = ids[name_hand][sample]
             target = raw_hands[(t, hand)][sample]
@@ -249,6 +275,13 @@ def refine_one(model, mano_faces, ids, faces, split, source, output):
             orientation_retained[t, hand] = False
     if np.any(attempted & ~accepted):
         _, new_joints = mesh_and_joints(model, pose, beta, expr)
+    spikes = new_rotation_spike_hands(data, pose, accepted)
+    if spikes:
+        disabled = set(disable_orientation_hands)
+        if spikes <= disabled:
+            raise ValueError(f'{source.name}: rotation spikes remain after position-only rerun')
+        return refine_one(model, mano_faces, ids, faces, split, source, output,
+                          disabled | spikes)
     camera_joints = new_joints + cam[:, None, :]
     projected = project(camera_joints, fx, fy, cx, cy)
     projected[..., 0] = (projected[..., 0] + padx) * sx
@@ -300,6 +333,9 @@ def main():
     parser.add_argument('--shards', type=int, default=1)
     parser.add_argument('--shard', type=int, default=0)
     parser.add_argument('--sample', action='append')
+    parser.add_argument('--repair-manifest', type=Path,
+                        help='JSON mapping split and filename to hands requiring position-only rerun')
+    parser.add_argument('--overwrite', action='store_true')
     args = parser.parse_args()
     global ROOT, SOURCE
     ROOT, SOURCE = args.dataset_root, args.source_root
@@ -318,6 +354,12 @@ def main():
     faces = {name: model.faces[np.isin(model.faces, vertices).all(axis=1)]
              for name, vertices in ids.items()}
     files = sorted((SOURCE / args.split).glob('*.npz'))
+    repair_hands = {}
+    if args.repair_manifest:
+        repair_hands = json.loads(args.repair_manifest.read_text()).get(args.split, {})
+        files = [path for path in files if path.name in repair_hands]
+        if len(files) != len(repair_hands):
+            raise ValueError('Repair manifest contains missing source files')
     if args.sample:
         selected = set(args.sample)
         files = [path for path in files if path.name in selected]
@@ -333,12 +375,13 @@ def main():
     failures = []
     for index, source in enumerate(files, 1):
         target = args.output / source.name
-        if target.exists():
+        if target.exists() and not args.overwrite:
             totals['existing'] += 1
             continue
         try:
             result = refine_one(model, mano.faces, ids, faces,
-                                args.split, source, target)
+                                args.split, source, target,
+                                repair_hands.get(source.name, ()))
             totals['completed'] += 1
             for key in ('frames', 'attempted', 'accepted', 'skipped'):
                 totals[key] += result[key]
