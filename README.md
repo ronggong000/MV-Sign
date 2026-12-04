@@ -32,7 +32,7 @@ MV-Sign connects **better 3D signing-motion supervision** with **better text-to-
 
 ## News
 
-- **2026-12-03:** Fixed BANZ-FS wrist-position refinement so its added hand orientation fit preserves the earlier fusion's wrist-rotation repair and rejects new rotation flips. BANZ-FS outputs are being regenerated and checked at their original location.
+- **2026-12-04:** Replaced the BANZ-FS News, Lab and Web outputs at their original shared-dataset location after the wrist-rotation guard and a targeted CENTIMETRE mesh check passed.
 - **2026-12-01:** Fixed a wrist-position bug in the AiOS/WiLoR fusion workflow by adding per-hand image-space alignment for new MM-WLAuslan outputs. Previously published How2Sign-MV3D and ASLCitizen-3D archives retain their original processing; corrected archives will be released separately.
 - **2026-11-07:** Added illustrated method documentation and a dataset download/loading guide.
 - **2026-11:** Released How2Sign-MV3D, ASLCitizen-3D, How2Sign pseudo-gloss annotations, SGNify-MV, and the motion extraction/curation pipeline.
