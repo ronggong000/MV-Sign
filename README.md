@@ -25,7 +25,7 @@ MV-Sign connects **better 3D signing-motion supervision** with **better text-to-
 ### Highlights
 
 - **Cross-view motion curation:** per-view body/hand fusion, spatial-temporal alignment, wrist/finger reliability checks and repair, non-sign pruning, motion blending, and smoothing.
-- **118,264 released motion sequences:** 34,939 continuous How2Sign-MV3D sequences and 83,325 isolated ASLCitizen-3D sequences.
+- **188,994 released motion sequences:** 34,939 How2Sign-MV3D, 83,325 ASLCitizen-3D and 70,730 MM-WLAuslan-MV3D sequences.
 - **Reusable annotations and diagnostics:** original saved How2Sign pseudo-gloss labels, plus 114 frontal/side SGNify-MV rendered videos with explicit frame correspondence.
 - **Sign-aware production:** joint body/hand tokenization with three token streams, a pseudo-gloss adapter, and retrieval prompts selected using per-clip sign-recognizer attribution.
 
