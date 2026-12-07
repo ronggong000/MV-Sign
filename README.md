@@ -9,6 +9,7 @@
 [![Conference](https://img.shields.io/badge/WACV-2027-167c80)](#overview)
 [![How2Sign-MV3D](https://img.shields.io/badge/Hugging%20Face-How2Sign--MV3D-ffd21e)](https://huggingface.co/datasets/mage0001/How2Sign-MV3D)
 [![ASLCitizen-3D](https://img.shields.io/badge/Hugging%20Face-ASLCitizen--3D-ffd21e)](https://huggingface.co/datasets/mage0001/ASLCitizen-3D)
+[![MM-WLAuslan-MV3D](https://img.shields.io/badge/Hugging%20Face-MM--WLAuslan--MV3D-ffd21e)](https://huggingface.co/datasets/mage0001/MM-WLAuslan-MV3D)
 [![SGNify-MV](https://img.shields.io/badge/Hugging%20Face-SGNify--MV-ffd21e)](https://huggingface.co/datasets/mage0001/SGNify-MV)
 
 **[Overview](#overview) · [Datasets](#datasets) · [Quick Start](#quick-start) · [Curation Pipeline](#curation-pipeline) · [Generation](#text-to-sign-generation) · [Release Status](#release-status)**
@@ -32,6 +33,7 @@ MV-Sign connects **better 3D signing-motion supervision** with **better text-to-
 
 ## News
 
+- **2026-12-04:** Released 70,730 wrist-refined MM-WLAuslan frontal motion sequences with their manifests, checksums and per-split schemas.
 - **2026-12-04:** Replaced the BANZ-FS News, Lab and Web outputs at their original shared-dataset location after the wrist-rotation guard and a targeted CENTIMETRE mesh check passed.
 - **2026-12-01:** Fixed a wrist-position bug in the AiOS/WiLoR fusion workflow by adding per-hand image-space alignment for new MM-WLAuslan outputs. Previously published How2Sign-MV3D and ASLCitizen-3D archives retain their original processing; corrected archives will be released separately.
 - **2026-11-07:** Added illustrated method documentation and a dataset download/loading guide.
@@ -47,7 +49,7 @@ Large archives are hosted on Hugging Face, not in this Git repository. Each rele
 | **ASLCitizen-3D** | Isolated ASL motion, reconstructed from single-view videos | **83,325 sequences** | [Download](https://huggingface.co/datasets/mage0001/ASLCitizen-3D) |
 | **How2Sign pseudo-gloss** | Original saved GPT-5.2 labels and sentence identifiers | **35,263 source sentences** | [Download](https://huggingface.co/datasets/mage0001/How2Sign-PseudoGloss) |
 | **SGNify-MV** | Rendered frontal/side videos with camera/render metadata | **57 signs / 114 videos, 30 FPS** | [Download](https://huggingface.co/datasets/mage0001/SGNify-MV) |
-| **MM-WLAuslan-MV3D** | Final SMPL-X motion sequences | Release in preparation | Pending |
+| **MM-WLAuslan-MV3D** | Final SMPL-X motion sequences with per-hand wrist refinement | **70,730 sequences** | [Download](https://huggingface.co/datasets/mage0001/MM-WLAuslan-MV3D) |
 
 **How2Sign-MV3D split:** 30,903 train / 1,711 validation / 2,325 test. These counts describe the regenerated release, not a rerun of the paper's training experiments. Pseudo-gloss labels retain the original sentence set; join identifiers with the motion manifest instead of assuming equal counts or positional correspondence.
 
@@ -161,7 +163,7 @@ Examples from the paper compare source RGB (top), NSA reconstructions (middle), 
 | Original How2Sign pseudo-gloss labels | Available | [Hugging Face](https://huggingface.co/datasets/mage0001/How2Sign-PseudoGloss) |
 | SGNify-MV videos and render metadata | Available | [Hugging Face](https://huggingface.co/datasets/mage0001/SGNify-MV) |
 | Extraction, per-view fusion, cross-view curation, single-view utility | Available | [pipeline/](pipeline/README.md) |
-| MM-WLAuslan-MV3D | In preparation | Not yet published |
+| MM-WLAuslan-MV3D | Available | [Hugging Face](https://huggingface.co/datasets/mage0001/MM-WLAuslan-MV3D) |
 | Tokenizer/generator training code and pretrained generation weights | Not yet released | Being organized |
 | SGNify-MV rendering source code | In preparation | Scene/model assets are not bundled |
 
